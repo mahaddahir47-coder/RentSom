@@ -1,0 +1,6 @@
+{
+  "name": "RentSom",
+  "description": "Mobile-first, Somali-English bilingual property rent and management SaaS for landlords, managers, and agents in Somalia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
