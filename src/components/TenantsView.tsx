@@ -12,6 +12,14 @@ interface TenantsViewProps {
   openPaymentModal: (tenantId: string) => void;
   showAddTenantModal: boolean;
   setShowAddTenantModal: (show: boolean) => void;
+  preloadedApplicantData?: {
+    name: string;
+    phone: string;
+    idReference?: string;
+    propertyId: string;
+    unitId: string;
+  } | null;
+  clearPreloadedApplicantData?: () => void;
 }
 
 export const TenantsView: React.FC<TenantsViewProps> = ({
@@ -19,7 +27,9 @@ export const TenantsView: React.FC<TenantsViewProps> = ({
   setSelectedTenantId,
   openPaymentModal,
   showAddTenantModal,
-  setShowAddTenantModal
+  setShowAddTenantModal,
+  preloadedApplicantData,
+  clearPreloadedApplicantData
 }) => {
   const { 
     tenants, units, properties, ledgerEntries, payments, addTenant, editTenant, language, t 
@@ -29,6 +39,16 @@ export const TenantsView: React.FC<TenantsViewProps> = ({
   const [copiedRemType, setCopiedRemType] = useState<string | null>(null);
   const [filterPropertyId, setFilterPropertyId] = useState<string>('All');
   const [filterStatus, setFilterStatus] = useState<'Active' | 'Past'>('Active');
+
+  React.useEffect(() => {
+    if (preloadedApplicantData && showAddTenantModal) {
+      setTenantName(preloadedApplicantData.name);
+      setTenantPhone(preloadedApplicantData.phone);
+      setTenantIdRef(preloadedApplicantData.idReference || '');
+      setSelPropId(preloadedApplicantData.propertyId);
+      setSelUnitId(preloadedApplicantData.unitId);
+    }
+  }, [preloadedApplicantData, showAddTenantModal]);
 
   // Form states
   const [tenantName, setTenantName] = useState('');
@@ -81,6 +101,7 @@ export const TenantsView: React.FC<TenantsViewProps> = ({
     setSelPropId('');
     setSelUnitId('');
     setShowAddTenantModal(false);
+    clearPreloadedApplicantData?.();
   };
 
   // Generate Reminders Copy

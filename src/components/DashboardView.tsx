@@ -19,7 +19,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 }) => {
   const { 
     properties, units, tenants, payments, ledgerEntries, 
-    maintenanceTickets, notifications, markNotificationRead, language, t 
+    maintenanceTickets, notifications, markNotificationRead, language, t,
+    inquiries, applications
   } = useApp();
 
   // Calculations
@@ -180,6 +181,45 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <p className="text-[10px] text-slate-450 dark:text-slate-400 font-bold uppercase transition hover:underline cursor-pointer" onClick={() => onShortcutClick('tenants')}>
               {language === 'so' ? 'Eeg liiska deynta' : 'Inspect rent list'} ➜
             </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Lead Generation & pipeline overview stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* New Inquiries */}
+        <div className="bg-white dark:bg-slate-900 p-4 border border-slate-100 dark:border-slate-800/80 rounded-2xl shadow-sm space-y-2 relative overflow-hidden transition-all hover:border-slate-300 cursor-pointer" onClick={() => onShortcutClick('inquiries')}>
+          <div className="flex justify-between items-start">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 leading-tight">
+              {language === 'so' ? 'Weydiimaha Cusub (Inquiries)' : 'New Inquiries'}
+            </span>
+            <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/20 text-blue-600">
+              <HelpCircle className="h-4 w-4" />
+            </div>
+          </div>
+          <div className="space-y-0.5">
+            <h3 className="text-xl font-black text-slate-950 dark:text-white">
+              {inquiries.filter(i => i.status === 'New').length} <span className="text-xs font-medium text-slate-400">/ {inquiries.length} {language === 'so' ? 'guud ahaan' : 'total'}</span>
+            </h3>
+            <p className="text-[10px] text-blue-600 font-bold uppercase">{language === 'so' ? 'Eeg Dhammaan Weydiimaha' : 'View All Inquiries'} ➜</p>
+          </div>
+        </div>
+
+        {/* Open Applications */}
+        <div className="bg-white dark:bg-slate-900 p-4 border border-slate-100 dark:border-slate-800/80 rounded-2xl shadow-sm space-y-2 relative overflow-hidden transition-all hover:border-slate-300 cursor-pointer" onClick={() => onShortcutClick('applications')}>
+          <div className="flex justify-between items-start">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 leading-tight">
+              {language === 'so' ? 'Codsiyada Furan' : 'Pending Applications'}
+            </span>
+            <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/20 text-purple-650">
+              <CheckCircle className="h-4 w-4" />
+            </div>
+          </div>
+          <div className="space-y-0.5">
+            <h3 className="text-xl font-black text-slate-950 dark:text-white">
+              {applications.filter(a => a.status === 'New' || a.status === 'Applied').length} <span className="text-xs font-medium text-slate-400">/ {applications.length} {language === 'so' ? 'guud ahaan' : 'total'}</span>
+            </h3>
+            <p className="text-[10px] text-purple-600 font-bold uppercase">{language === 'so' ? 'Kala shaandhee codsiyada' : 'Manage Applications'} ➜</p>
           </div>
         </div>
       </div>

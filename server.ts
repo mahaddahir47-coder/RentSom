@@ -4,7 +4,8 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { 
   Property, Unit, Tenant, LedgerEntry, Payment, 
-  Receipt, MaintenanceTicket, Notification, User, UserRole, PaymentMethod
+  Receipt, MaintenanceTicket, Notification, User, UserRole, PaymentMethod,
+  Inquiry, RentalApplication
 } from './src/types.js';
 
 // Resolve directory name (ES Modules support)
@@ -484,7 +485,27 @@ function getSeedData() {
   const users: User[] = [
     { id: 'user-1', name: 'Xaaji Ahmed Maxamed', email: 'ahmed@rentsom.com', role: 'Owner', phone: '+252 61 555 1111' },
     { id: 'user-2', name: 'Fartuun Cali', email: 'fartuun@rentsom.com', role: 'Agent', phone: '+252 61 555 2222' },
-    { id: 'user-3', name: 'Suleiman Omar', email: 'suleiman@rentsom.com', role: 'Manager', phone: '+252 61 555 3333' }
+    { id: 'user-3', name: 'Suleiman Omar', email: 'suleiman@rentsom.com', role: 'Manager', phone: '+252 61 555 3333' },
+    { id: 'user-4', name: 'Mona Abdi', email: 'mona@rentsom.com', role: 'Cashier', phone: '+252 61 555 4444' },
+    { id: 'user-5', name: 'Liban Maxamuud', email: 'liban@rentsom.com', role: 'Supervisor', phone: '+252 61 555 5555' }
+  ];
+
+  const inquiries: Inquiry[] = [
+    { id: 'inq-1', name: 'Farhan Maxamed Cali', phone: '+252 61 234 1122', email: 'farhan@gmail.com', propertyId: 'prop-1', message: 'I am looking for a 2 bedroom apartment in Wadaajir Heights.', status: 'New', date: '2026-05-28T09:00:00Z' },
+    { id: 'inq-2', name: 'Sagal Cabdi Nuur', phone: '+252 61 304 9988', email: 'sagal@yahoo.com', propertyId: 'prop-1', unitId: 'unit-105', message: 'Is unit WH-105 available for immediate occupancy?', status: 'Contacted', date: '2026-05-29T10:15:00Z' },
+    { id: 'inq-3', name: 'Cali Jimcaale Guled', phone: '+252 61 566 2200', propertyId: 'prop-2', message: 'I want to rent a commercial shop in Bakaaro Plaza for my boutique.', status: 'Viewing Scheduled', date: '2026-05-30T11:00:00Z' },
+    { id: 'inq-4', name: 'Hani Maxamuud', phone: '+252 61 772 3344', email: 'hani@gmail.com', propertyId: 'prop-3', message: 'Interested in the Jazeera Beach compound villas.', status: 'New', date: '2026-05-31T14:30:00Z' },
+    { id: 'inq-5', name: 'Abdifatah Hersi', phone: '+252 61 900 8877', propertyId: 'prop-1', message: 'Are utilities included in the $300 rent of Wadaajir Heights?', status: 'Contacted', date: '2026-05-25T16:00:00Z' },
+    { id: 'inq-6', name: 'Leyla Ismaacil', phone: '+252 61 112 2233', propertyId: 'prop-2', unitId: 'unit-203', message: 'I would like to view unit BC-03 this week.', status: 'Viewing Scheduled', date: '2026-05-27T08:30:00Z' },
+    { id: 'inq-7', name: 'Warsame Yusuf', phone: '+252 61 445 6677', email: 'warsame@gmail.com', propertyId: 'prop-3', message: 'Looking for prime office compound space near the beach.', status: 'Applied', date: '2026-05-24T12:00:00Z' },
+    { id: 'inq-8', name: 'Maryan Maxamed Kyse', phone: '+252 61 889 0011', propertyId: 'prop-1', message: 'Converted inquiry for unit WH-101.', status: 'Converted', date: '2026-05-20T10:00:00Z' }
+  ];
+
+  const applications: RentalApplication[] = [
+    { id: 'app-1', name: 'Farhan Maxamed Cali', phone: '+252 61 234 1122', email: 'farhan@gmail.com', idReference: 'PP-SOM-849204', propertyId: 'prop-1', unitId: 'unit-105', monthlyIncome: 1200, status: 'Applied', date: '2026-05-30T14:00:00Z' },
+    { id: 'app-2', name: 'Ayaan Yusuf Cilmi', phone: '+252 61 443 0011', email: 'ayaan@outlook.com', idReference: 'NID-334920-MOG', propertyId: 'prop-2', unitId: 'unit-203', monthlyIncome: 2500, status: 'Approved', date: '2026-05-28T09:30:00Z' },
+    { id: 'app-3', name: 'Maxamed Geedi Cabdi', phone: '+252 61 990 1234', idReference: 'PP-SOM-102948', propertyId: 'prop-1', unitId: 'unit-105', monthlyIncome: 805, status: 'Rejected', date: '2026-05-26T11:00:00Z' },
+    { id: 'app-4', name: 'Fadumo Omar Warsame', phone: '+252 61 776 5544', email: 'fadumo@gmail.com', idReference: 'NID-948203-MOG', propertyId: 'prop-3', unitId: 'unit-303', monthlyIncome: 4200, status: 'New', date: '2026-05-31T17:00:00Z' }
   ];
 
   return {
@@ -496,7 +517,9 @@ function getSeedData() {
     receipts,
     maintenance_tickets,
     notifications,
-    users
+    users,
+    inquiries,
+    applications
   };
 }
 
@@ -874,6 +897,85 @@ app.put('/api/maintenance/:id', (req, res) => {
 
   writeDb(db);
   res.json(db.maintenance_tickets[idx]);
+});
+
+// Inquiries Endpoints
+app.post('/api/inquiries', (req, res) => {
+  const db = readDb();
+  const { name, phone, email, propertyId, unitId, message } = req.body;
+  if (!name || !phone || !propertyId || !message) {
+    return res.status(400).json({ error: 'Missing name, phone, propertyId, or message' });
+  }
+  const newInq: Inquiry = {
+    id: `inq-${Date.now()}`,
+    name,
+    phone,
+    email,
+    propertyId,
+    unitId,
+    message,
+    status: 'New',
+    date: new Date().toISOString()
+  };
+  if (!db.inquiries) db.inquiries = [];
+  db.inquiries.push(newInq);
+  writeDb(db);
+  res.json(newInq);
+});
+
+app.put('/api/inquiries/:id', (req, res) => {
+  const db = readDb();
+  const { id } = req.params;
+  if (!db.inquiries) db.inquiries = [];
+  const idx = db.inquiries.findIndex((i: Inquiry) => i.id === id);
+  if (idx === -1) return res.status(404).json({ error: 'Inquiry not found' });
+  db.inquiries[idx] = {
+    ...db.inquiries[idx],
+    ...req.body
+  };
+  writeDb(db);
+  res.json(db.inquiries[idx]);
+});
+
+// Applications Endpoints
+app.post('/api/applications', (req, res) => {
+  const db = readDb();
+  const { name, phone, email, idReference, propertyId, unitId, monthlyIncome, notes } = req.body;
+  if (!name || !phone || !propertyId || !unitId || monthlyIncome === undefined) {
+    return res.status(400).json({ error: 'Missing name, phone, propertyId, unitId, or income' });
+  }
+  const newApp: RentalApplication = {
+    id: `app-${Date.now()}`,
+    name,
+    phone,
+    email,
+    idReference,
+    propertyId,
+    unitId,
+    monthlyIncome: Number(monthlyIncome),
+    status: 'New',
+    date: new Date().toISOString(),
+    notes
+  };
+  if (!db.applications) db.applications = [];
+  db.applications.push(newApp);
+  writeDb(db);
+  res.json(newApp);
+});
+
+app.put('/api/applications/:id', (req, res) => {
+  const db = readDb();
+  const { id } = req.params;
+  if (!db.applications) db.applications = [];
+  const idx = db.applications.findIndex((a: RentalApplication) => a.id === id);
+  if (idx === -1) return res.status(404).json({ error: 'Application not found' });
+  db.applications[idx] = {
+    ...db.applications[idx],
+    ...req.body,
+    monthlyIncome: req.body.monthlyIncome !== undefined ? Number(req.body.monthlyIncome) : db.applications[idx].monthlyIncome
+  };
+  writeDb(db);
+  res.json(db.applications[idx]);
 });
 
 // Notifications read

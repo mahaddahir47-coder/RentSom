@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { 
   Property, Unit, Tenant, LedgerEntry, Payment, 
-  Receipt, MaintenanceTicket, Notification, User, UserRole 
+  Receipt, MaintenanceTicket, Notification, User, UserRole,
+  Inquiry, RentalApplication
 } from '../types.js';
 
 interface AppContextType {
@@ -25,6 +26,8 @@ interface AppContextType {
   maintenanceTickets: MaintenanceTicket[];
   notifications: Notification[];
   users: User[];
+  inquiries: Inquiry[];
+  applications: RentalApplication[];
   
   // Operations
   loading: boolean;
@@ -56,13 +59,17 @@ interface AppContextType {
     estimatedCost?: number;
   }) => Promise<MaintenanceTicket>;
   markNotificationRead: (id?: string) => Promise<void>;
+  addInquiry: (inq: Omit<Inquiry, 'id' | 'date' | 'status'>) => Promise<Inquiry>;
+  editInquiry: (id: string, inq: Partial<Inquiry>) => Promise<Inquiry>;
+  addApplication: (app: Omit<RentalApplication, 'id' | 'date' | 'status'>) => Promise<RentalApplication>;
+  editApplication: (id: string, app: Partial<RentalApplication>) => Promise<RentalApplication>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const dictionary: Record<string, { en: string; so: string }> = {
   // General & Nav
-  appName: { en: 'RentSom', so: 'RentSom' },
+  appName: { en: 'SomRent Admin', so: 'SomRent Admin' },
   appTagline: { en: 'Somalia Property Management SaaS', so: 'SaaS Diiwaangelinta Kirada ee Soomaaliya' },
   dashboard: { en: 'Dashboard', so: 'Heerka Guud (Dashboard)' },
   properties: { en: 'Properties', so: 'Dhismayaasha' },
@@ -193,6 +200,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [maintenanceTickets, setMaintenanceTickets] = useState<MaintenanceTicket[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [applications, setApplications] = useState<RentalApplication[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
   // Translation function helper
@@ -219,6 +228,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setMaintenanceTickets(data.maintenance_tickets || []);
         setNotifications(data.notifications || []);
         setUsers(data.users || []);
+        setInquiries(data.inquiries || []);
+        setApplications(data.applications || []);
         
         // Auto select first user match role
         if (data.users && data.users.length > 0) {
@@ -412,6 +423,50 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await refreshDb();
   };
 
+  const addInquiry = async (inq: Omit<Inquiry, 'id' | 'date' | 'status'>): Promise<Inquiry> => {
+    const res = await fetch('/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(inq)
+    });
+    const data = await res.json();
+    await refreshDb();
+    return data;
+  };
+
+  const editInquiry = async (id: string, inq: Partial<Inquiry>): Promise<Inquiry> => {
+    const res = await fetch(`/api/inquiries/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(inq)
+    });
+    const data = await res.json();
+    await refreshDb();
+    return data;
+  };
+
+  const addApplication = async (app: Omit<RentalApplication, 'id' | 'date' | 'status'>): Promise<RentalApplication> => {
+    const res = await fetch('/api/applications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(app)
+    });
+    const data = await res.json();
+    await refreshDb();
+    return data;
+  };
+
+  const editApplication = async (id: string, app: Partial<RentalApplication>): Promise<RentalApplication> => {
+    const res = await fetch(`/api/applications/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(app)
+    });
+    const data = await res.json();
+    await refreshDb();
+    return data;
+  };
+
   return (
     <AppContext.Provider value={{
       language,
@@ -433,6 +488,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       maintenanceTickets,
       notifications,
       users,
+      inquiries,
+      applications,
       
       loading,
       refreshDb,
@@ -446,7 +503,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       recordPayment,
       addMaintenanceTicket,
       updateMaintenanceTicket,
-      markNotificationRead
+      markNotificationRead,
+      addInquiry,
+      editInquiry,
+      addApplication,
+      editApplication
     }}>
       {children}
     </AppContext.Provider>

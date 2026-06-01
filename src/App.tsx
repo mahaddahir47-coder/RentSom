@@ -8,8 +8,11 @@ import { TenantsView } from './components/TenantsView.tsx';
 import { PaymentsView } from './components/PaymentsView.tsx';
 import { ReceiptsView } from './components/ReceiptsView.tsx';
 import { MaintenanceView } from './components/MaintenanceView.tsx';
+import { InquiriesView } from './components/InquiriesView.tsx';
+import { ApplicationsView } from './components/ApplicationsView.tsx';
 import { ReportsView } from './components/ReportsView.tsx';
 import { SettingsView } from './components/SettingsView.tsx';
+import { RentalApplication } from './types.js';
 
 export default function App() {
   const { user, setUser, setCurrentRole, language, theme, t } = useApp();
@@ -31,6 +34,27 @@ export default function App() {
   const [preselectedPayTenantId, setPreselectedPayTenantId] = useState<string | null>(null);
   const [maintPropertyId, setMaintPropertyId] = useState<string | null>(null);
   const [maintUnitId, setMaintUnitId] = useState<string | null>(null);
+
+  // Applicant conversion
+  const [preloadedApplicantData, setPreloadedApplicantData] = useState<{
+    name: string;
+    phone: string;
+    idReference?: string;
+    propertyId: string;
+    unitId: string;
+  } | null>(null);
+
+  const handleConvertApplicationToTenant = (app: RentalApplication) => {
+    setPreloadedApplicantData({
+      name: app.name,
+      phone: app.phone,
+      idReference: app.idReference,
+      propertyId: app.propertyId,
+      unitId: app.unitId
+    });
+    setShowTenantModal(true);
+    setActiveTab('tenants');
+  };
 
   // Logout routine
   const handleLogout = () => {
@@ -137,6 +161,8 @@ export default function App() {
               openPaymentModal={openPaymentModal}
               showAddTenantModal={showTenantModal}
               setShowAddTenantModal={setShowTenantModal}
+              preloadedApplicantData={preloadedApplicantData}
+              clearPreloadedApplicantData={() => setPreloadedApplicantData(null)}
             />
           )}
 
@@ -167,6 +193,16 @@ export default function App() {
                 setMaintPropertyId(null);
                 setMaintUnitId(null);
               }}
+            />
+          )}
+
+          {activeTab === 'inquiries' && (
+            <InquiriesView />
+          )}
+
+          {activeTab === 'applications' && (
+            <ApplicationsView 
+              onConvertSelection={handleConvertApplicationToTenant}
             />
           )}
 

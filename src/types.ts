@@ -1,4 +1,4 @@
-export type UserRole = 'Owner' | 'Agent' | 'Manager';
+export type UserRole = 'Owner' | 'Manager' | 'Agent' | 'Cashier' | 'Supervisor';
 
 export interface User {
   id: string;
@@ -131,4 +131,33 @@ export interface Notification {
   date: string;
   isRead: boolean;
   link: string;
+}
+
+export type LeadStatus = 'New' | 'Contacted' | 'Viewing Scheduled' | 'Applied' | 'Approved' | 'Rejected' | 'Converted';
+
+export interface Inquiry {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  propertyId: string;
+  unitId?: string;
+  message: string;
+  status: LeadStatus;
+  date: string;
+  notes?: string;
+}
+
+export interface RentalApplication {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  idReference?: string;
+  propertyId: string;
+  unitId: string;
+  monthlyIncome: number;
+  status: LeadStatus;
+  date: string;
+  notes?: string;
 }
